@@ -1,0 +1,17 @@
+# 字节编译产物
+*.elc
+
+# 测试与调试产物
+/test/.work/
+*.log
+
+# Cookie 等敏感文件绝不能入库
+*cookie*
+!leetcode-cn-cookie.py
+cookies.el
+.leetcode-cn-cookies
+
+# 编辑器临时文件
+*~
+\#*\#
+.\#*

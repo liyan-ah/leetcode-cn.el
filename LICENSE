@@ -1,0 +1,34 @@
+GNU GENERAL PUBLIC LICENSE
+Version 3, 29 June 2007
+
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.
+
+[全文请见 https://www.gnu.org/licenses/gpl-3.0.txt]
+
+────────────────────────────────────────────────────────────────────
+本文件所附的 leetcode-cn.el 采用 GPL-3.0-or-later。
+
+本插件是以下项目针对 leetcode.cn 的移植版，原项目同样以 GPL-3.0 发布：
+
+    leetcode.el
+    Author: Wang Kai <kaiwkx@gmail.com>
+    Source: https://github.com/kaiwk/leetcode.el  （原始仓库）
+    本地副本: ~/.emacs.d/elpa/leetcode-20260312.515/
+    License: GPL-3.0
+
+依照 GPL-3.0 的要求，本移植版：
+  * 保留原作者的著作权声明；
+  * 同样以 GPL-3.0-or-later 发布；
+  * 在 README 中说明所做修改。
+
+诚实的说明：本插件对上游代码的复用方式是**重新实现而非逐行改写**。
+上游 leetcode.el 共 1570 行，其中仅在 289-290 行硬编码了域名
+（`leetcode--domain` 与 `leetcode--url-base`）。本插件沿用同一套
+`cl-defstruct` 与渲染思路，但所有函数均以 `leetcode-cn-` 为前缀独立
+实现，不 require、不调用上游任何函数，也不改动上游文件。
+
+因此 leetcode-cn.el 中的原创部分（leetcode.cn 的 API 适配、Cookie 提取、
+transient 菜单）著作权归本插件作者；借鉴自上游的结构设计遵循 GPL-3.0。
+────────────────────────────────────────────────────────────────────
