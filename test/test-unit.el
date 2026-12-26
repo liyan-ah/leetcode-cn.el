@@ -72,6 +72,73 @@
   (equal (cdr (assoc "Medium" leetcode-cn--difficulty-zh)) "中等")
   (equal (cdr (assoc "Hard" leetcode-cn--difficulty-zh)) "困难"))
 
+;;; dispatch 仪表盘（离线：摘要函数全部桩掉，不联网）
+;; 注意：test-unit--check 在 lexical-binding 下用 eval，看不到 let 里的变量，
+;; 所以这里直接用 let* + unless 断言，并输出不带自由变量的常量形式。
+(cl-letf (((symbol-function 'leetcode-cn--dispatch-login-summary)
+           (lambda () "登录：tester | cookie：浏览器"))
+          ((symbol-function 'leetcode-cn--dispatch-daily-summary)
+           (lambda () "今日：1. Two Sum (简单) [未做]"))
+          ((symbol-function 'leetcode-cn--dispatch-progress-summary)
+           (lambda () "进度：?")))
+  (let* ((buf (leetcode-cn--dispatch-render))
+         (text (with-current-buffer buf (buffer-string)))
+         (btns (with-current-buffer buf
+                 (let ((n 0) (pos (point-min)))
+                   (while (setq pos (next-button pos))
+                     (setq n (1+ n)))
+                   n)))
+         (actions-ok (with-current-buffer buf
+                       (let ((ok t) (pos (point-min)))
+                         (while (setq pos (next-button pos))
+                           (let ((a (button-get pos 'action)))
+                             ;; action 是 (lambda (_btn) (call-interactively COMMAND))
+                             ;; 的闭包，这里只确认它是个可调用对象。
+                             (unless (functionp a)
+                               (setq ok nil))))
+                         ok)))
+         (checks
+          (list (cons "dispatch buffer 存在且名字正确"
+                      (and (buffer-live-p buf)
+                           (equal (buffer-name buf) "*leetcode-cn-dispatch*")))
+                (cons "major-mode 是 leetcode-cn--dispatch-mode 且只读"
+                      (with-current-buffer buf
+                        (and (eq major-mode 'leetcode-cn--dispatch-mode)
+                             buffer-read-only)))
+                (cons "键位 P -> leetcode-cn-list-problems"
+                      (eq (lookup-key leetcode-cn--dispatch-mode-map (kbd "P"))
+                          'leetcode-cn-list-problems))
+                (cons "键位 a -> leetcode-cn-daily"
+                      (eq (lookup-key leetcode-cn--dispatch-mode-map (kbd "a"))
+                          'leetcode-cn-daily))
+                (cons "键位 g -> leetcode-cn-dispatch-refresh"
+                      (eq (lookup-key leetcode-cn--dispatch-mode-map (kbd "g"))
+                          'leetcode-cn-dispatch-refresh))
+                (cons "键位 q -> quit-window"
+                      (eq (lookup-key leetcode-cn--dispatch-mode-map (kbd "q"))
+                          'quit-window))
+                (cons "摘要行含登录信息"
+                      (and (string-match-p "登录：tester" text) t))
+                (cons "摘要行含每日一题"
+                      (and (string-match-p "今日：1\\. Two Sum" text) t))
+                (cons "摘要行含进度占位"
+                      (and (string-match-p "进度：?" text) t))
+                (cons "渲染正文里 汉字以外的字符 都是 ASCII（宽度稳定）"
+                      (cl-every (lambda (c) (< c 128))
+                                (string-to-list
+                                 (replace-regexp-in-string
+                                  "[一-鿿：]" "?" text))))
+                (cons "光标落在 buffer 开头"
+                      (with-current-buffer buf (= (point) 1)))
+                (cons "共 7 个文本按钮"
+                      (= btns 7))
+                (cons "所有按钮的 action 都是可调用对象"
+                      actions-ok))))
+    (dolist (c checks)
+      (unless (cdr c)
+        (push (car c) test-unit--failures)
+        (message "FAIL: %s" (car c))))))
+
 ;;; 结果
 (if test-unit--failures
     (progn
